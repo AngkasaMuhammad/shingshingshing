@@ -1,2 +1,4 @@
 name	voff	ioff	vcount	attrlay	arm	max_arm
-lihat chara0	0	0	5	dii0	_empty arm	0
+dii slty	0	0	5	dii0	_empty arm	0
+dii spark blaze	20	0	5	dii0	_empty arm	0
+dii spark shing	40	0	5	dii0	_empty arm	0

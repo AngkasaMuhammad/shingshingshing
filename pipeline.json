@@ -1,21 +1,120 @@
 {
-	"chara0_pipe":{
-		"label": "iniii chara0 pipe",
+	"slty_pipe":{
+		"label": "iniii slty pipe",
 		"vertex": {
-			"entryPoint":"chara0_vert",
+			"entryPoint":"slty_vert",
 			"buffers":[
 				{
-					"attributes":"chara0_vin",
+					"attributes":"slty_vin",
 					"stepMode":"vertex"
-				},
-				{
-					"attributes":"chara0_instin",
-					"stepMode":"instance"
 				}
 			]
 		},
 		"fragment": {
-			"entryPoint":"chara0_frag",
+			"entryPoint":"slty_frag",
+			"targets": [
+				{
+					"blend": {
+						"alpha": {
+							"dstFactor": "one-minus-src-alpha",
+							"operation": "add",
+							"srcFactor": "one"
+						},
+						"color": {
+							"dstFactor": "one-minus-src-alpha",
+							"operation": "add",
+							"srcFactor": "src-alpha"
+						}
+					}
+				}
+			]
+		},
+		
+		"depthStencil": {
+			"depthCompare": "greater",
+			"depthWriteEnabled": true,
+			"format": "depth24plus"
+		},
+		
+		"primitive": {
+			"cullMode": "none",
+			"topology": "triangle-list"
+		}
+	},
+	
+	"spark shing_pipe":{
+		"label": "iniii spark pipe",
+		"vertex": {
+			"entryPoint":"spark_vert",
+			"constants":{
+				"_type":0
+			},
+			"buffers":[
+				{
+					"attributes":"spark_vin",
+					"stepMode":"vertex"
+				}
+			]
+		},
+		"fragment": {
+			"entryPoint":"spark_frag",
+			"constants":{
+				"r":1,
+				"g":1,
+				"b":1,
+				"a":0.5
+			},
+			"targets": [
+				{
+					"blend": {
+						"alpha": {
+							"dstFactor": "one-minus-src-alpha",
+							"operation": "add",
+							"srcFactor": "one"
+						},
+						"color": {
+							"dstFactor": "one-minus-src-alpha",
+							"operation": "add",
+							"srcFactor": "src-alpha"
+						}
+					}
+				}
+			]
+		},
+		
+		"depthStencil": {
+			"depthCompare": "greater",
+			"depthWriteEnabled": true,
+			"format": "depth24plus"
+		},
+		
+		"primitive": {
+			"cullMode": "back",
+			"topology": "triangle-list"
+		}
+	},
+	"spark blaze_pipe":{
+		"label": "iniii spark pipe",
+		"vertex": {
+			"entryPoint":"spark_vert",
+			"constants":{
+				"_type":1
+			},
+			"buffers":[
+				{
+					"attributes":"spark_vin",
+					"stepMode":"vertex"
+				}
+			]
+		},
+		"fragment": {
+			"entryPoint":"spark_frag",
+			"constants":{
+				"r":1,
+				"g":1,
+				"b":0.8,
+				"a":0.5
+			},
 			"targets": [
 				{
 					"blend": {

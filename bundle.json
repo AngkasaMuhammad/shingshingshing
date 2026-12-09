@@ -1,13 +1,29 @@
 {
+	"bund_empty":{
+		"label":"ini bund kosong",
+		"commands":[]
+	},
 	"bund0":{
-		"label":"ini bund0",
+		"label":"ini bund0: slty,",
 		"commands":[
 			
-			["sp","chara0_pipe"],
-			["sib","chara0"],
-			["svb",0,"chara0"],
-			["svb",1,"zzchara0 inst"],
-			["dii","lihat chara0"]
+			["sp","slty_pipe"],
+			["sib","slty"],
+			["svb",0,"slty"],
+			["dii","dii slty"]
+		]
+	},
+	"bund_spark":{
+		"label":"ini bund1spark,",
+		"commands":[
+			["sib","spark"],
+			["svb",0,"spark"],
+				["sp","spark shing_pipe"],
+				["dii","dii spark shing"],
+				
+				["sp","spark blaze_pipe"],
+				["dii","dii spark blaze"]
+			
 		]
 	}
 }

@@ -29,7 +29,7 @@
 		<link id="wasmani" href="../ani/ani.wat"/>
 		<link id="wasmstr" href="../ani/wasmstr.tsv"/>
 		
-		<meta id="ivstart" data-value="zzchara0 inst" content="placeholder"> <!-- ani writebuffer instanced vertex start position, biasanya objek bernama zz yang perama di meshinfo.tsv-->
+		<meta id="ivstart" data-value="slty" content="placeholder"> <!-- ani writebuffer instanced vertex start position, biasanya objek bernama zz yang perama di meshinfo.tsv-->
 		<meta id="ftcount" data-value="5" content="placeholder"> <!-- flexible texture count -->
 		
 		
@@ -123,7 +123,9 @@
 							<td>Name</td><td>FPS</td><td>Time</td><td>Speed</td><td>Camera</td>
 						</tr></thead>
 						<tbody>
-							<tr><td>slow</td>	<td fps="4"></td>	<td>0</td>	<td>1</td>	<td mesh="chara0"	instance="0"	bone="b_blade"	>ular cam0</td>	</tr>
+							<tr><td>Main view (15 kfps)</td>	<td fps="4"></td>	<td>0.000</td>	<td>1.000</td>		<td mesh="slty"	instance="0"	bone="b_blade"	>cam0 pedang</td>	</tr>
+							<tr><td>300 kfps in slow</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.050</td>	<td mesh="slty"	instance="0"	bone="b_topi"	>cam1 topi</td>	</tr>
+							<tr><td>1000 kfps in slow</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.015</td>	<td mesh="slty"	instance="0"	bone="b_topi"	>cam1 topi</td>	</tr>
 						</tbody>
 					</table>
 				</div>
@@ -153,9 +155,9 @@ showfetch(p_log)
 
 
 		</script>
-		<!--
 		<script type="module" src="../../Poly Landhep 6/ui.js" async></script>
-		-->
+		<!--
 		<script type="module" src="https://angkasamuhammad.github.io/Poly-Landhep-6/ui.js" async></script>
+		-->
 	</body>
 </html>

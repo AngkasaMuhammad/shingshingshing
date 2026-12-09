@@ -22,57 +22,273 @@
 		],
 		"b_tanganatas R": [
 			340,
-			68
+			544
 		],
 		"b_tanganbawah R": [
-			408,
-			68
+			884,
+			408
 		],
 		"b_rok L": [
-			476,
+			1292,
 			544
 		],
 		"b_kakiatas L": [
-			1020,
+			1836,
 			340
 		],
 		"b_kakibawah L": [
-			1360,
+			2176,
 			68
 		],
 		"b_rok R": [
-			1428,
+			2244,
 			544
 		],
 		"b_kakiatas R": [
-			1972,
+			2788,
 			272
 		],
 		"b_kakibawah R": [
-			2244,
+			3060,
 			68
 		],
 		"b_topi": [
-			2312,
-			68
+			3128,
+			340
 		],
 		"b_bladecover": [
-			2380,
+			3468,
 			68
 		],
 		"b_blade": [
-			2448,
+			3536,
 			68
 		],
 		"au_stick": [
-			2516,
+			3604,
 			68
 		]
 	},
 	"maju": {
 		"root": [
-			2584,
-			544
+			3672,
+			2992
+		]
+	},
+	"brake": {
+		"root": [
+			6664,
+			68
+		],
+		"b_badan": [
+			6732,
+			68
+		],
+		"b_kepala": [
+			6800,
+			68
+		],
+		"b_tanganatas L": [
+			6868,
+			68
+		],
+		"b_tanganbawah L": [
+			6936,
+			68
+		],
+		"b_tanganatas R": [
+			7004,
+			136
+		],
+		"b_tanganbawah R": [
+			7140,
+			68
+		],
+		"b_rok L": [
+			7208,
+			68
+		],
+		"b_kakiatas L": [
+			7276,
+			136
+		],
+		"b_kakibawah L": [
+			7412,
+			68
+		],
+		"b_rok R": [
+			7480,
+			68
+		],
+		"b_kakiatas R": [
+			7548,
+			68
+		],
+		"b_kakibawah R": [
+			7616,
+			68
+		],
+		"b_topi": [
+			7684,
+			68
+		],
+		"b_bladecover": [
+			7752,
+			68
+		],
+		"b_blade": [
+			7820,
+			68
+		],
+		"au_stick": [
+			7888,
+			68
+		]
+	},
+	"c0fight0": {
+		"root": [
+			7956,
+			68
+		],
+		"b_badan": [
+			8024,
+			1224
+		],
+		"b_kepala": [
+			9248,
+			952
+		],
+		"b_tanganatas L": [
+			10200,
+			1972
+		],
+		"b_tanganbawah L": [
+			12172,
+			1428
+		],
+		"b_tanganatas R": [
+			13600,
+			2720
+		],
+		"b_tanganbawah R": [
+			16320,
+			2176
+		],
+		"b_rok L": [
+			18496,
+			952
+		],
+		"b_kakiatas L": [
+			19448,
+			1224
+		],
+		"b_kakibawah L": [
+			20672,
+			952
+		],
+		"b_rok R": [
+			21624,
+			1224
+		],
+		"b_kakiatas R": [
+			22848,
+			1224
+		],
+		"b_kakibawah R": [
+			24072,
+			952
+		],
+		"b_topi": [
+			25024,
+			952
+		],
+		"b_bladecover": [
+			25976,
+			2176
+		],
+		"b_blade": [
+			28152,
+			2380
+		],
+		"au_stick": [
+			30532,
+			952
+		]
+	},
+	"c0fight1": {
+		"root": [
+			31484,
+			68
+		],
+		"b_badan": [
+			31552,
+			136
+		],
+		"b_kepala": [
+			31688,
+			340
+		],
+		"b_tanganatas L": [
+			32028,
+			612
+		],
+		"b_tanganbawah L": [
+			32640,
+			612
+		],
+		"b_tanganatas R": [
+			33252,
+			952
+		],
+		"b_tanganbawah R": [
+			34204,
+			1020
+		],
+		"b_rok L": [
+			35224,
+			136
+		],
+		"b_kakiatas L": [
+			35360,
+			68
+		],
+		"b_kakibawah L": [
+			35428,
+			68
+		],
+		"b_rok R": [
+			35496,
+			136
+		],
+		"b_kakiatas R": [
+			35632,
+			68
+		],
+		"b_kakibawah R": [
+			35700,
+			68
+		],
+		"b_topi": [
+			35768,
+			476
+		],
+		"b_bladecover": [
+			36244,
+			1224
+		],
+		"b_blade": [
+			37468,
+			952
+		],
+		"au_stick": [
+			38420,
+			68
+		]
+	},
+	"spark shing": {
+		"b0": [
+			38488,
+			136
 		]
 	}
 }

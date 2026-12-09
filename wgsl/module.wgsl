@@ -1,15 +1,15 @@
 
 struct uinst_4arm0{
-	mesharm_chara0_offset:u32,
-	mesharm_chara0_size:u32,
-	pad0:u32,
-	pad1:u32,
+	mesharm_slty_offset:u32,
+	mesharm_slty_size:u32,
+	mesharm_spark_offset:u32,
+	mesharm_spark_size:u32,
 }
 
 struct unist{ //wajib >= 16 bytes (vec4,mat4x4)
 	cam:mat4x4f,
 	info0:uinst_4arm0,
-	time:vec4f,
+	time:vec4f, //milisecond
 }
 
 @group(0) @binding(0) var<uniform> uni:unist;
@@ -18,35 +18,32 @@ struct unist{ //wajib >= 16 bytes (vec4,mat4x4)
 
 @group(1) @binding(2) var texcanv0: texture_2d<f32>;
 
-struct chara0_vin{
+const matide = mat4x4f(
+	1.,.0,.0,.0,
+	.0,1.,.0,.0,
+	.0,.0,1.,.0,
+	.0,.0,.0,1.,
+);
+//dari js Math.PI.toFixed(100)
+const pi = 3.141592653589793115997963468544185161590576171875;
+
+struct slty_vin{
 	@location(5) pos:vec3f,
 	@location(2) extra:i32,//nor sudut pad pad
 	@location(9) warna_out:i32,
 	@location(1) joiwei:i32,
 }
-struct chara0_instin{
-	@location(3) posinst:vec3f,
-}
 
-@vertex fn chara0_vert(
+@vertex fn slty_vert(
 	@builtin(vertex_index) vi : u32,
 	@builtin(instance_index) ii : u32,
 	
-	v:chara0_vin,
-	inst:chara0_instin,
-) -> chara0_out {
+	v:slty_vin,
+) -> slty_out {
 	var extra1 = unpack4xU8(bitcast<u32>(v.extra));
-	let armofs = uni.info0.mesharm_chara0_offset;
-	let armsize = uni.info0.mesharm_chara0_size;
+	let armofs = uni.info0.mesharm_slty_offset;
+	let armsize = uni.info0.mesharm_slty_size;
 	var m = 
-/*========
-	mat4x4f(
-		vec4f(1.0,0.0,0.0,0.0,),
-		vec4f(0.0,1.0,0.0,0.0,),
-		vec4f(0.0,0.0,1.0,0.0,),
-		vec4f(inst.posinst,1.,)
-	)*
---------*/
 	boneinfl(
 		v.joiwei,
 		armofs,
@@ -58,25 +55,144 @@ struct chara0_instin{
 		f32(extra1[1])/256.,
 	),);
 	let pout = uni.cam*m*vec4f(v.pos, 1.0);
-	return chara0_out(
+	return slty_out(
 		pout,
 		pout,
 		unpack4x8unorm(bitcast<u32>(v.warna_out)),
 		nor,
-		//inst.posinst*.3, //aku jadikan warnanya inst
 	);
 }
 
-struct chara0_out{
+struct slty_out{
 	@builtin(position) posout:vec4f,
 	@location(0) p:vec4f,
 	@location(1) @interpolate(flat) warna:vec4f,
 	@location(2) nor:vec4f,
-	//@location(3) warnainst:vec3f,
 }
 
-@fragment fn chara0_frag(o:chara0_out) -> @location(0) vec4f {
-	return o.warna; // +vec4f(o.warnainst,.0,);
+@fragment fn slty_frag(o:slty_out) -> @location(0) vec4f {
+	return o.warna;
+}
+
+struct spark_vin{
+	@location(5) pos:vec3f,
+}
+
+
+@vertex fn spark_vert(
+	@builtin(vertex_index) vi : u32,
+	@builtin(instance_index) ii : u32,
+	
+	v:spark_vin,
+) -> spark_out {
+	let env_t = uni.time[2];
+	
+	var p = v.pos;
+	var m = matide;
+	
+	let armofs = uni.info0.mesharm_spark_offset;
+	switch(_type){
+		case 0u:{ sparkshing( 7214. ,vi,ii,armofs,&p,&m,); }
+		case 1u:{ sparkblaze( 7214. ,vi,ii,armofs,&p,&m,); }
+		default:{}
+	}
+	
+	var p1 = m*vec4f(p, 1.,);
+	p1 = getar4f(p1,.07,);
+	let pout = uni.cam*p1;
+	return spark_out(
+		pout,
+	);
+}
+
+struct spark_out{
+	@builtin(position) posout:vec4f,
+}
+
+override r:f32;
+override g:f32;
+override b:f32;
+override a:f32;
+override _type:u32;
+
+@fragment fn spark_frag(o:spark_out) -> @location(0) vec4f {
+	return vec4f(r,g,b,a,);
+};
+fn sparkshing(
+	t0:f32,
+	
+	vi:u32, ii:u32,
+	armofs:u32,
+	p0:ptr<function,vec3f>,
+	m0:ptr<function,mat4x4f>,
+){
+	let env_t = uni.time[2];
+	var show = true;
+	let t1 = env_t -t0;
+	var p = *p0;
+	var m = *m0;
+	let fvi = f32(vi);
+
+//]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+	p = *p0;
+	m = *m0;
+	
+	let m0x = acakbit3(fvi+.34) *min(t1,111.,) +1.;
+	m[0].x = m0x;
+	let s = max( 1.-t1*.001, .0, ); //scale y z
+	m[0].x *= f32(bool(s));
+	m[1].y = s;
+	m[2].z = s;
+	m = sto[armofs+ii]*m;
+	
+	p *= .3;
+	
+	show = t0 < env_t;
+	*p0 = select(*p0,p,show,);
+	*m0 = array(*m0,m,)[u32(show)];
+//#########################################
+	
+}
+
+fn sparkblaze(
+	t0:f32,
+	
+	vi:u32, ii:u32,
+	armofs:u32,
+	p0:ptr<function,vec3f>,
+	m0:ptr<function,mat4x4f>,
+){
+	let env_t = uni.time[2];
+	var show = true;
+	let t1 = env_t -t0;
+	var p = *p0;
+	var m = *m0;
+	let fii = f32(ii);
+
+//]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+	p = *p0;
+	
+	m *=
+		putarY(acakbit3(fii*99.)*pi*2.)
+		*putarZ(acakbit3(fii*11.)*pi*2.)
+	;
+	m = sto[armofs+0u]*m;
+	
+	var speed = .01;
+	speed *= acakbit3(fii*.333)+.6;
+	var xs = speed*t1-1; //x scale
+	xs = 1-xs*xs;
+	xs *= acakbit3(fii)*111.;
+	xs = max(xs,1.,);
+	p.x *= xs;
+	p *= .05; //xyz scale
+	p.x += (.008+.009*acakbit3(fii*.44))*t1;
+	
+	show = t0 < env_t;
+	*p0 = select(*p0,p,show,);
+	*m0 = array(*m0,m,)[u32(show)];
+//#########################################
+	
 }
 
 const weiarr = array(
@@ -601,6 +717,48 @@ vec3f(-0.07186996606009658783	,-0.99609375000000000000	,-0.05130252615084396339	
 
 );
 
+fn putarX(
+	r:f32,
+)->mat4x4f{
+	let s = sin(r);
+	let c = cos(r);
+	let m = mat4x4f(
+		1,0,0,0,
+		0,c,s,0,
+		0,-s,c,0,
+		0,0,0,1,
+	);
+	return m;
+}
+
+fn putarY(
+	r:f32,
+)->mat4x4f{
+	let s = sin(r);
+	let c = cos(r);
+	let m = mat4x4f(
+		c,0,s,0,
+		0,1,0,0,
+		-s,0,c,0,
+		0,0,0,1,
+	);
+	return m;
+}
+
+fn putarZ(
+	r:f32,
+)->mat4x4f{
+	let s = sin(r);
+	let c = cos(r);
+	let m = mat4x4f(
+		c,s,0,0,
+		-s,c,0,0,
+		0,0,1,0,
+		0,0,0,1,
+	);
+	return m;
+}
+
 fn boneinfl(
 	jw:i32,
 	offset:u32,
@@ -639,4 +797,24 @@ fn fnor(
 	n.w,
 	
 	);
+}
+
+//performs TERCEPAT
+fn acakbit3(x: f32) -> f32 {
+    var u = bitcast<u32>(x * 12345.6789);
+    u = (u ^ (u >> 13)) * 1274126177u;
+    return fract(f32(u) * 1e-9);
+}
+
+fn getar4f(
+	v:vec4f,
+	getar:f32, //step:f32,
+)->vec4f{
+	let env_t = uni.time[2];
+	let v1 = v;
+	return vec4f(vec3f(
+		acakbit3(v1.y+env_t+.333),
+		acakbit3(v1.z+env_t+.888),
+		acakbit3(v1.x+env_t+.111),
+	)-.5,.0,)*getar+v1; //sampe sini
 }

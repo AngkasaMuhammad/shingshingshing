@@ -1,6 +1,5 @@
 type	name
-arm	_empty arm
-arm	armchara0
+arm	armslty
 bone	root
 bone	b_badan
 bone	b_kepala
@@ -18,3 +17,5 @@ bone	b_topi
 bone	b_bladecover
 bone	b_blade
 bone	au_stick
+arm	armspark
+bone	b0

@@ -1,5 +1,5 @@
 {
-	"chara0_vin": {
+	"slty_vin": {
 		"attributes": [
 			{
 				"_name": "pos",
@@ -28,11 +28,11 @@
 		],
 		"arrayStride": 24
 	},
-	"chara0_instin": {
+	"spark_vin": {
 		"attributes": [
 			{
-				"_name": "posinst",
-				"shaderLocation": 3,
+				"_name": "pos",
+				"shaderLocation": 5,
 				"offset": 0,
 				"format": "float32x3"
 			}
