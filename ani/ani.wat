@@ -8,8 +8,11 @@
 (global $:brake			(import "wasmstr" "brake") i32)
 (global $:c0fight0		(import "wasmstr" "c0fight0") i32)
 (global $:c0fight1		(import "wasmstr" "c0fight1") i32)
-(global $:spark_shing			(import "wasmstr" "spark shing") i32)
+(global $:spark_shing	(import "wasmstr" "spark shing") i32)
 (global $:enco0			(import "wasmstr" "enco0") i32)
+(global $:cam			(import "wasmstr" "cam") i32)
+
+;;(global $:	(import "wasmstr" "") i32)
 
 (global $bund_empty	(import "wasmbunddict" "bund_empty") (mut externref))
 (global $bund0		(import "wasmbunddict" "bund0") (mut externref))
@@ -220,6 +223,12 @@
 	global.get $env_t ;;time
 	call $setanimat3i
 	
+;; 6 ============================== cam
+	i32.const 1 ;;show
+	global.get $:cam ;;slot
+	global.get $env_t ;;time
+	call $setanimat3i
+	
 (;========
 --------;)
 		
@@ -285,6 +294,13 @@
 	i32.const 1 ;;show
 	i32.const 5 ;;strip = spark shing
 	global.get $:spark ;;mesh
+	i32.const 0 ;;index
+	call $setanimat4i
+	
+;; ============================== cam|0
+	i32.const 1 ;;show
+	i32.const 6 ;;strip = cam
+	global.get $:cam ;;mesh
 	i32.const 0 ;;index
 	call $setanimat4i
 		

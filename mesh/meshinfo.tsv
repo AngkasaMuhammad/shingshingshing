@@ -1,3 +1,4 @@
 name	voff	ioff	vcount	attrlay	arm	max_arm
+cam	0	0	0	spark_vin	armcam	1
 slty	0	0	1122	slty_vin	armslty	2
 spark	26928	12504	46	spark_vin	armspark	1

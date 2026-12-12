@@ -91,14 +91,15 @@ struct spark_vin{
 	var m = matide;
 	
 	let armofs = uni.info0.mesharm_spark_offset;
+	let sparkstart = 7320.;
 	switch(_type){
-		case 0u:{ sparkshing( 7214. ,vi,ii,armofs,&p,&m,); }
-		case 1u:{ sparkblaze( 7214. ,vi,ii,armofs,&p,&m,); }
+		case 0u:{ sparkshing( sparkstart,vi,ii,armofs,&p,&m,); }
+		case 1u:{ sparkblaze( sparkstart,vi,ii,armofs,&p,&m,); }
 		default:{}
 	}
 	
 	var p1 = m*vec4f(p, 1.,);
-	p1 = getar4f(p1,.07,);
+	p1 = getar4f(p1,.04,);
 	let pout = uni.cam*p1;
 	return spark_out(
 		pout,

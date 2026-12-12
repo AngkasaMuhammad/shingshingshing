@@ -1,4 +1,6 @@
 type	name
+arm	armcam
+bone	main
 arm	armslty
 bone	root
 bone	b_badan
