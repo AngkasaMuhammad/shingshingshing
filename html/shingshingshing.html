@@ -123,9 +123,9 @@
 							<td mousedescr="Timestamp details >>>">Name</td><td>FPS</td><td>Time</td><td>Speed</td><td>Camera</td>
 						</tr></thead>
 						<tbody>
-							<tr><td>Main view (15 kfps)</td>	<td fps="4"></td>	<td>0.000</td>	<td>1.000</td>		<td mesh="cam"	instance="0"	bone="main"	>cam1 main</td>	</tr>
-							<tr><td>250 kfps in slow</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.060</td>	<td mesh="cam"	instance="0"	bone="main"	>cam1 main</td>	</tr>
-							<tr><td>1000 kfps in slow</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.015</td>	<td mesh="cam"	instance="0"	bone="main"	>cam1 main</td>	</tr>
+							<!-- 15 keyframes per second --><tr><td>Main view</td>	<td fps="4"></td>	<td>0.000</td>	<td>1.000</td>		<td mesh="world"	instance="0"	bone="main"	>cam1 main</td>	</tr>
+							<!-- 250 keyframes per second --><tr><td>Pedang hit slow motion</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.060</td>	<td mesh="world"	instance="0"	bone="main"	>cam1 main</td>	</tr>
+							<!-- 1000 keyframes per second --><tr><td>Pedang hit slowest motion</td>	<td fps="4"></td>	<td>7.188</td>	<td>0.015</td>	<td mesh="world"	instance="0"	bone="main"	>cam1 main</td>	</tr>
 						</tbody>
 					</table>
 				</div>
@@ -142,7 +142,9 @@
 import {
 	lihat as lih,
 	showfetch,
-}from 'https://angkasamuhammad.github.io/Poly-Landhep-6/helper.js' //'../../Poly Landhep 6/helper.js'
+}from
+'../../Poly Landhep 6/helper.js'
+//'https://angkasamuhammad.github.io/Poly-Landhep-6/helper.js'
 
 
 //p_log
@@ -155,9 +157,9 @@ showfetch(p_log)
 
 
 		</script>
-		<script type="module" src="../../Poly Landhep 6/ui.js" async></script>
 		<!--
 		<script type="module" src="https://angkasamuhammad.github.io/Poly-Landhep-6/ui.js" async></script>
 		-->
+		<script type="module" src="../../Poly Landhep 6/ui.js" async></script>
 	</body>
 </html>

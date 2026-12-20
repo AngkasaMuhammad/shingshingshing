@@ -1,6 +1,4 @@
 type	name
-arm	armcam
-bone	main
 arm	armslty
 bone	root
 bone	b_badan
@@ -21,3 +19,7 @@ bone	b_blade
 bone	au_stick
 arm	armspark
 bone	b0
+arm	armworld
+bone	root
+bone	main
+bone	center

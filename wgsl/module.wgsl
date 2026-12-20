@@ -5,11 +5,21 @@ struct uinst_4arm0{
 	mesharm_spark_offset:u32,
 	mesharm_spark_size:u32,
 }
+struct uinst_4misc0{
+	misc0:u32, //impactframe,unused,unused,unused,
+	pad0:u32,
+	pad1:u32,
+	pad2:u32,
+}
 
+//uniform struct, susunan sama dengan wasm 'edituni' parameter
 struct unist{ //wajib >= 16 bytes (vec4,mat4x4)
 	cam:mat4x4f,
 	info0:uinst_4arm0,
+	info1:uinst_4misc0,
 	time:vec4f, //milisecond
+	ws:vec4f, //warna sinar
+	wb:vec4f, //warna bayangan
 }
 
 @group(0) @binding(0) var<uniform> uni:unist;
@@ -54,10 +64,11 @@ struct slty_vin{
 		norarr[extra1[0]],
 		f32(extra1[1])/256.,
 	),);
-	let pout = uni.cam*m*vec4f(v.pos, 1.0);
+	let p1 = m*vec4f(v.pos, 1.0);
+	let pout = uni.cam*p1;
 	return slty_out(
 		pout,
-		pout,
+		p1,
 		unpack4x8unorm(bitcast<u32>(v.warna_out)),
 		nor,
 	);
@@ -65,13 +76,31 @@ struct slty_vin{
 
 struct slty_out{
 	@builtin(position) posout:vec4f,
-	@location(0) p:vec4f,
+	@location(0) pos:vec4f,
 	@location(1) @interpolate(flat) warna:vec4f,
 	@location(2) nor:vec4f,
 }
 
 @fragment fn slty_frag(o:slty_out) -> @location(0) vec4f {
-	return o.warna;
+	
+	let warna0 = o.warna;
+	let armofs = uni.info0.mesharm_spark_offset;
+	let ts = sto[armofs][3].xyz;
+	var warna1 = fsinar(
+		warna0.rgb,
+		o.nor,
+		o.pos.xyz,
+		ts, //uni.titiksinar.xyz,
+	);
+	warna1 = vec4f(warna1.rgb*warna1.a,warna0.a,);
+	
+	//impact frame
+	let imp = unpack4xU8(bitcast<u32>(uni.info1.misc0))[0];
+	return select(
+		warna1,
+		vec4f(vec3f(f32(imp < 8u)),1.,),
+		1u <= imp && imp < 14u,
+	);
 }
 
 struct spark_vin{
@@ -79,6 +108,7 @@ struct spark_vin{
 }
 
 
+const spark0start = 7320.;
 @vertex fn spark_vert(
 	@builtin(vertex_index) vi : u32,
 	@builtin(instance_index) ii : u32,
@@ -91,10 +121,9 @@ struct spark_vin{
 	var m = matide;
 	
 	let armofs = uni.info0.mesharm_spark_offset;
-	let sparkstart = 7320.;
 	switch(_type){
-		case 0u:{ sparkshing( sparkstart,vi,ii,armofs,&p,&m,); }
-		case 1u:{ sparkblaze( sparkstart,vi,ii,armofs,&p,&m,); }
+		case 0u:{ sparkshing( spark0start,vi,ii,armofs,&p,&m,); }
+		case 1u:{ sparkblaze( spark0start,vi,ii,armofs,&p,&m,); }
 		default:{}
 	}
 	
@@ -103,11 +132,13 @@ struct spark_vin{
 	let pout = uni.cam*p1;
 	return spark_out(
 		pout,
+		u32(_type),
 	);
 }
 
 struct spark_out{
 	@builtin(position) posout:vec4f,
+	@location(0) @interpolate(flat) _type:u32,
 }
 
 override r:f32;
@@ -117,7 +148,14 @@ override a:f32;
 override _type:u32;
 
 @fragment fn spark_frag(o:spark_out) -> @location(0) vec4f {
-	return vec4f(r,g,b,a,);
+	let imp = unpack4xU8(bitcast<u32>(uni.info1.misc0))[0];
+	return select(
+		vec4f(r,g,b,a,),
+		vec4f(vec3f(f32(
+			(10u < imp) == bool(o._type)
+		)),.8,),
+		1u <= imp && imp < 17u,
+	);
 };
 fn sparkshing(
 	t0:f32,
@@ -717,6 +755,73 @@ vec3f(0.15151520091741477181	,-0.98828125000000000000	,-0.01852875574324815838	,
 vec3f(-0.07186996606009658783	,-0.99609375000000000000	,-0.05130252615084396339	,),
 
 );
+
+fn fsinar(
+	warna:vec3f,
+	nor:vec4f,
+	pos:vec3f,
+	ts:vec3f, //titik sinar
+)->vec4f{
+	
+	let wb = uni.wb; //warna bayangan, belakang
+	let ws = uni.ws; //warna sinar, depan
+	
+    // direction from fragment TO the point light
+    let arah = normalize(ts - pos);
+    let berat = dot(nor.xyz, arah);
+	
+	let wbaru = select(wb,ws,-.1 < berat,);
+	
+	return vec4f(
+		mix(warna,wbaru.xyz,wbaru.w,),
+		1.,
+	);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*========
+fn fsinarASLI(
+	warna:vec3f,
+	nor:vec4f,
+)->vec4f{
+	
+	//mau jadi unform
+	let arahsiang = norarr[77u];
+	
+	let wb = vec4f(vec3f(.3),.5,); //uni.wb; //belakang
+	let ws = vec4f(vec3f(.6),.2,); //uni.ws; //depan
+	
+	
+	let berat = dot(
+		nor.xyz,
+		arahsiang,
+	);
+	let wbaru = select(wb,ws,-.1 < berat,);
+	
+	//w -> kecerahan cekungan
+	let sudut = select(
+		select(.8,.85, .1 < nor.w,),
+		select(.9,1., .7 < nor.w,),
+	.3 < nor.w,);
+	
+	return vec4f(
+		mix(warna,wbaru.xyz,wbaru.w,),
+		sudut,
+	);
+}
+--------*/
 
 fn putarX(
 	r:f32,

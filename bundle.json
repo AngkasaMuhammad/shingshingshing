@@ -18,11 +18,11 @@
 		"commands":[
 			["sib","spark"],
 			["svb",0,"spark"],
-				["sp","spark shing_pipe"],
-				["dii","dii spark shing"],
-				
 				["sp","spark blaze_pipe"],
-				["dii","dii spark blaze"]
+				["dii","dii spark blaze"],
+			
+				["sp","spark shing_pipe"],
+				["dii","dii spark shing"]
 			
 		]
 	}

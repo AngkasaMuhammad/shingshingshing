@@ -1,2 +1,3 @@
 name	label	clearValue	loadOp	storeOp	depthClearValue	depthLoadOp	depthStoreOp
-rp0	ini rp0	.0 .0 .0 .1	clear	store	0	clear	store
+rp0	ini rp0	.0 .0 .0 1	clear	store	0	clear	store
+rp1	ini rp1 impact frame	1. 1. 1. 1	clear	store	0	clear	store

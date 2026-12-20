@@ -10,7 +10,9 @@
 (global $:c0fight1		(import "wasmstr" "c0fight1") i32)
 (global $:spark_shing	(import "wasmstr" "spark shing") i32)
 (global $:enco0			(import "wasmstr" "enco0") i32)
+(global $:enco1			(import "wasmstr" "enco1") i32)
 (global $:cam			(import "wasmstr" "cam") i32)
+(global $:world			(import "wasmstr" "world") i32)
 
 ;;(global $:	(import "wasmstr" "") i32)
 
@@ -19,27 +21,71 @@
 (global $bund_spark	(import "wasmbunddict" "bund_spark") (mut externref))
 
 ;;timearr
-(global $t (mut i32) i32.const 0)
-(global $dt (mut i32) i32.const 0)
-(global $env_t (mut i32) i32.const 0)
-(global $env_dt (mut i32) i32.const 0)
+(global $t (mut f32) f32.const 0)
+(global $dt (mut f32) f32.const 0)
+(global $env_t (mut f32) f32.const 0)
+(global $env_dt (mut f32) f32.const 0)
 
 (memory $mem0 (export "mem0") 1)
 
-(func $updtimearr (export "updtimearr")
-	(param $t i32)
-	(param $dt i32)
-	(param $env_t i32)
-	(param $env_dt i32)
+(func $edituni (export "edituni")
 	
-	local.get $t
-	global.set $t
-	local.get $dt
-	global.set $dt
-	local.get $env_t
-	global.set $env_t
-	local.get $env_dt
-	global.set $env_dt
+	;;parameter byteofs, susunan sama dengan wgsl uniform struct
+	(param $cam i32)
+	(param $mesharm_slty_offset i32)
+	(param $mesharm_slty_size i32)
+	(param $mesharm_spark_offset i32)
+	(param $mesharm_spark_size i32)
+	(param $misc0 i32) ;;impactframe,unused,unused,unused,
+(param $pad0 i32)
+(param $pad1 i32)
+(param $pad2 i32)
+	(param $time i32)
+	(param $ws i32) ;;warna sinar
+	(param $wb i32) ;;warna bayangan
+	
+	;;define local
+	(local $spark0start f32)
+	f32.const 7320 local.set $spark0start ;;sampe sini, coba taruh di global
+	
+	
+	;;edit timearr
+	local.get $time i32.const 0 i32.add f32.load $mem0 global.set $t
+	local.get $time i32.const 4 i32.add f32.load $mem0 global.set $dt
+	local.get $time i32.const 8 i32.add f32.load $mem0 global.set $env_t
+	local.get $time i32.const 12 i32.add f32.load $mem0 global.set $env_dt
+	
+	
+	;;edit ws
+	local.get $ws i32.const 0 i32.add f32.const 0.9 f32.store $mem0
+	local.get $ws i32.const 4 i32.add f32.const 0.9 f32.store $mem0
+	local.get $ws i32.const 8 i32.add f32.const 0.9 f32.store $mem0
+	local.get $ws i32.const 12 i32.add f32.const 0.2 f32.store $mem0
+	;;edit wb
+	local.get $wb i32.const 0 i32.add f32.const 0.0 f32.store $mem0
+	local.get $wb i32.const 4 i32.add f32.const 0.0 f32.store $mem0
+	local.get $wb i32.const 8 i32.add f32.const 0.0 f32.store $mem0
+	local.get $wb i32.const 12 i32.add f32.const 0.7 f32.store $mem0
+	
+	
+	;;edit impact frame, di byte0
+	local.get $misc0 ;;byteofs
+		local.get $spark0start
+		global.get $env_t
+	f32.le
+		global.get $env_t
+		f32.const 7335
+	f32.le
+	i32.and
+	if (result i32)
+			global.get $env_t
+			local.get $spark0start
+		f32.sub
+	i32.trunc_f32_s
+	else i32.const 0 end
+	i32.store8 $mem0
+	
+	
 )
 
 	(func $setanivec7i
@@ -47,7 +93,7 @@
 		(param $show i32)
 		(param $slot i32)
 		(param $bone i32)
-		(param $time i32)
+		(param $time f32)
 		(param $mesh i32)
 		(param $index i32)
 		(param $attr i32)
@@ -68,7 +114,7 @@
 
 		i32.const 12 local.get $offset i32.add
 		local.get $time
-		i32.store $mem0
+		f32.store $mem0
 
 		i32.const 16 local.get $offset i32.add
 		local.get $mesh
@@ -116,7 +162,7 @@
 		(param $offset i32)
 		(param $show i32)
 		(param $slot i32)
-		(param $time i32)
+		(param $time f32)
 		(result i32) ;;offset
 		
 		
@@ -130,7 +176,7 @@
 
 		i32.const 8 local.get $offset i32.add
 		local.get $time
-		i32.store $mem0
+		f32.store $mem0
 		
 		
 		local.get $offset
@@ -189,7 +235,7 @@
 	call $t_walking ;;show
 	global.get $:walking ;;slot
 		global.get $env_t
-		i32.const 1000
+		f32.const 1000
 	call $mod ;;time
 	call $setanimat3i
 	
@@ -297,10 +343,17 @@
 	i32.const 0 ;;index
 	call $setanimat4i
 	
-;; ============================== cam|0
+;; ============================== world|0
 	i32.const 1 ;;show
 	i32.const 6 ;;strip = cam
-	global.get $:cam ;;mesh
+	global.get $:world ;;mesh
+	i32.const 0 ;;index
+	call $setanimat4i
+	
+;; ============================== world|0
+	call $t_camroot ;;show
+	i32.const 1 ;;strip = maju
+	global.get $:world ;;mesh
 	i32.const 0 ;;index
 	call $setanimat4i
 		
@@ -313,39 +366,53 @@
 
 ;;			[[[ func list ]]]			===
 
-(func $t_walking (result i32)
-;;			i32.const 5000
+(func $t_walking
+(result i32)
+;;			f32.const 5000
 ;;			global.get $env_t
-;;		i32.le_s
+;;		f32.le
 			global.get $env_t
-			i32.const 5250
-		i32.le_s
+			f32.const 5250
+		f32.le
 ;;	i32.and
 )
 
-(func $t_brake (result i32)
-			i32.const 5250
+(func $t_brake
+(result i32)
+			f32.const 5250
 			global.get $env_t
-		i32.le_s
+		f32.le
 			global.get $env_t
-			i32.const 6250
-		i32.le_s
+			f32.const 6250
+		f32.le
 	i32.and
 )
 
-(func $t_c0fight0 (result i32)
-			i32.const 6250
+(func $t_c0fight0
+(result i32)
+			f32.const 6250
 			global.get $env_t
-		i32.le_s
+		f32.le
 ;;			global.get $env_t
-;;			i32.const 0
-;;		i32.le_s
+;;			f32.const 0
+;;		f32.le
+;;	i32.and
+)
+
+(func $t_camroot
+(result i32)
+;;			f32.const 5000
+;;			global.get $env_t
+;;		f32.le
+			global.get $env_t
+			f32.const 2222
+		f32.le
 ;;	i32.and
 )
 
 (func $bundarr (export "bundarr")
 	(result
-		externref
+		;;externref
 		externref
 		externref
 	)
@@ -353,15 +420,26 @@
 
 	
 	
-	global.get $bund_empty
+	;;global.get $bund_empty
 	global.get $bund0
-	global.get $bund_spark ;;sampe sini, pake timing
+	global.get $bund_spark
 )
 
 	(func $anienco (export "anienco")
 		(result i32)
 		
-		global.get $:enco0
+			f32.const 7326
+			global.get $env_t
+		f32.le
+			global.get $env_t
+			f32.const 7332
+		f32.le
+		i32.and
+		if (result i32)
+			global.get $:enco1 ;;impact frame
+		else
+			global.get $:enco0
+		end
 	)
 
 (;
@@ -377,26 +455,24 @@
 
 ;)
 
-;;florred modulo ((a % b) + b) % b
+;; floored modulo: a - floor(a / b) * b
 (func $mod
-	(param $a i32)
-	(param $b i32)
-	(result i32)
+  (param $a f32)
+  (param $b f32)
+  (result f32)
 
+  local.get $a
 
-
-  ;; compute a % b
+  ;; compute floor(a / b) * b
   local.get $a
   local.get $b
-  i32.rem_s
-
-  ;; add b
+  f32.div
+  f32.floor
   local.get $b
-  i32.add
+  f32.mul
 
-  ;; compute % b again
-  local.get $b
-  i32.rem_s
+  ;; subtract from a
+  f32.sub
 )
 
 )

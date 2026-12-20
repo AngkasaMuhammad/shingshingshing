@@ -1,3 +1,9 @@
 buffer	volume	radius	buftrimstart	buftrimend	bufscale	start	end	mesh	instance	bone
-pedang0	.5	1	.5	src	1.5	-3	10.8	slty	0	b_blade
-pedang0	.5	1	0	.5	.3	0	7	slty	0	b_topi
+spacenoise0	.13	9999999	0	src	1	-999999	endless	world	0	center
+spacenoise0	.13	9999999	0	src	1.33	-999999	endless	world	0	center
+swing0	.2	11	0	src	.3	7.26	trimmed	slty	0	b_blade
+pedang0	.15	22	0	src	.06	7.214	trimmed	slty	1	b_bladecover
+pedanghit0	.2	11	0	src	1	7.32	trimmed	slty	1	b_blade
+pedanghit0	.4	9	.3	src	.4	7.32	trimmed	slty	1	b_blade
+pedanghit0	.4	9	.3	src	.405	7.32	trimmed	slty	1	b_blade
+pedanghit2	.2	22	0	src	.2	7.32	trimmed	slty	1	b_blade
