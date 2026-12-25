@@ -1,32 +1,39 @@
 
-struct uinst_4arm0{
+struct uinst_4info0{
 	mesharm_slty_offset:u32,
 	mesharm_slty_size:u32,
 	mesharm_spark_offset:u32,
 	mesharm_spark_size:u32,
 }
-struct uinst_4misc0{
+struct uinst_4info1{
 	misc0:u32, //impactframe,unused,unused,unused,
-	pad0:u32,
-	pad1:u32,
-	pad2:u32,
+pad1_1:u32,
+	mesharm_world_offset:u32,
+	mesharm_world_size:u32,
+}
+struct uinst_4info2{
+	ws:u32, //warna sinar
+	wb:u32, //warna bayangan
+pad2_2:u32,
+pad2_3:u32,
 }
 
 //uniform struct, susunan sama dengan wasm 'edituni' parameter
 struct unist{ //wajib >= 16 bytes (vec4,mat4x4)
 	cam:mat4x4f,
-	info0:uinst_4arm0,
-	info1:uinst_4misc0,
+	info0:uinst_4info0,
+	info1:uinst_4info1,
+	info2:uinst_4info2,
 	time:vec4f, //milisecond
-	ws:vec4f, //warna sinar
-	wb:vec4f, //warna bayangan
 }
 
 @group(0) @binding(0) var<uniform> uni:unist;
 @group(0) @binding(1) var<storage> sto:array<mat4x4f>;
 @group(0) @binding(2) var samp: sampler;
+@group(0) @binding(11) var tex0: texture_2d_array<f32>;
 
 @group(1) @binding(2) var texcanv0: texture_2d<f32>;
+@group(1) @binding(99) var canv1: texture_2d_array<f32>;
 
 const matide = mat4x4f(
 	1.,.0,.0,.0,
@@ -71,6 +78,7 @@ struct slty_vin{
 		p1,
 		unpack4x8unorm(bitcast<u32>(v.warna_out)),
 		nor,
+		v.pos,
 	);
 }
 
@@ -79,20 +87,26 @@ struct slty_out{
 	@location(0) pos:vec4f,
 	@location(1) @interpolate(flat) warna:vec4f,
 	@location(2) nor:vec4f,
+	@location(3) posinit:vec3f,
 }
 
 @fragment fn slty_frag(o:slty_out) -> @location(0) vec4f {
 	
-	let warna0 = o.warna;
-	let armofs = uni.info0.mesharm_spark_offset;
-	let ts = sto[armofs][3].xyz;
+	//sampe sini, coba texturenya canvas
+	let warna0 = textureSample(canv1,samp, //tex0
+		o.posinit.xz *vec2f(1.,-1.,) +vec2f(.5,4.5,),
+		2u, //u32(flomod(uni.time[0]*.01,77.,)),
+	); //o.warna; mencoba texture2darray
+	let armofs = uni.info1.mesharm_world_offset;
+	let ts = sto[armofs+3u][3].xyz;
 	var warna1 = fsinar(
 		warna0.rgb,
 		o.nor,
 		o.pos.xyz,
-		ts, //uni.titiksinar.xyz,
+		ts,
 	);
 	warna1 = vec4f(warna1.rgb*warna1.a,warna0.a,);
+	return warna1;
 	
 	//impact frame
 	let imp = unpack4xU8(bitcast<u32>(uni.info1.misc0))[0];
@@ -756,72 +770,31 @@ vec3f(-0.07186996606009658783	,-0.99609375000000000000	,-0.05130252615084396339	
 
 );
 
+fn flomod(a:f32,b:f32,)->f32{ //florred modulo
+	return ((a % b) + b) % b;
+}
+
 fn fsinar(
 	warna:vec3f,
-	nor:vec4f,
+	nor:vec4f, //x y z edge
 	pos:vec3f,
 	ts:vec3f, //titik sinar
 )->vec4f{
 	
-	let wb = uni.wb; //warna bayangan, belakang
-	let ws = uni.ws; //warna sinar, depan
+	let ws = unpack4x8unorm(uni.info2.ws); //warna sinar, depan
+	let wb = unpack4x8unorm(uni.info2.wb); //warna bayangan, belakang
 	
     // direction from fragment TO the point light
     let arah = normalize(ts - pos);
     let berat = dot(nor.xyz, arah);
 	
-	let wbaru = select(wb,ws,-.1 < berat,);
+	let wbaru = select(wb,ws,.0 < berat,);
 	
 	return vec4f(
 		mix(warna,wbaru.xyz,wbaru.w,),
 		1.,
 	);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-/*========
-fn fsinarASLI(
-	warna:vec3f,
-	nor:vec4f,
-)->vec4f{
-	
-	//mau jadi unform
-	let arahsiang = norarr[77u];
-	
-	let wb = vec4f(vec3f(.3),.5,); //uni.wb; //belakang
-	let ws = vec4f(vec3f(.6),.2,); //uni.ws; //depan
-	
-	
-	let berat = dot(
-		nor.xyz,
-		arahsiang,
-	);
-	let wbaru = select(wb,ws,-.1 < berat,);
-	
-	//w -> kecerahan cekungan
-	let sudut = select(
-		select(.8,.85, .1 < nor.w,),
-		select(.9,1., .7 < nor.w,),
-	.3 < nor.w,);
-	
-	return vec4f(
-		mix(warna,wbaru.xyz,wbaru.w,),
-		sudut,
-	);
-}
---------*/
 
 fn putarX(
 	r:f32,

@@ -26,27 +26,34 @@
 (global $env_t (mut f32) f32.const 0)
 (global $env_dt (mut f32) f32.const 0)
 
+;;
+(global $spark0start (mut f32) f32.const 7320)
+(global $spark0end (mut f32) f32.const 7335)
+
+
 (memory $mem0 (export "mem0") 1)
 
 (func $edituni (export "edituni")
 	
 	;;parameter byteofs, susunan sama dengan wgsl uniform struct
 	(param $cam i32)
+;;info0
 	(param $mesharm_slty_offset i32)
 	(param $mesharm_slty_size i32)
 	(param $mesharm_spark_offset i32)
 	(param $mesharm_spark_size i32)
+;;info1
 	(param $misc0 i32) ;;impactframe,unused,unused,unused,
-(param $pad0 i32)
-(param $pad1 i32)
-(param $pad2 i32)
-	(param $time i32)
+(param $pad1_1 i32)
+	(param $mesharm_world_offset i32)
+	(param $mesharm_world_size i32)
+;;info2
 	(param $ws i32) ;;warna sinar
 	(param $wb i32) ;;warna bayangan
+(param $pad2_2 i32)
+(param $pad2_3 i32)
 	
-	;;define local
-	(local $spark0start f32)
-	f32.const 7320 local.set $spark0start ;;sampe sini, coba taruh di global
+	(param $time i32)
 	
 	
 	;;edit timearr
@@ -57,34 +64,68 @@
 	
 	
 	;;edit ws
-	local.get $ws i32.const 0 i32.add f32.const 0.9 f32.store $mem0
-	local.get $ws i32.const 4 i32.add f32.const 0.9 f32.store $mem0
-	local.get $ws i32.const 8 i32.add f32.const 0.9 f32.store $mem0
-	local.get $ws i32.const 12 i32.add f32.const 0.2 f32.store $mem0
+	local.get $ws i32.const 0 i32.add i32.const 255 i32.store8 $mem0
+	local.get $ws i32.const 1 i32.add i32.const 255 i32.store8 $mem0
+	local.get $ws i32.const 2 i32.add i32.const 255 i32.store8 $mem0
+	local.get $ws i32.const 3 i32.add i32.const 255 i32.store8 $mem0
 	;;edit wb
-	local.get $wb i32.const 0 i32.add f32.const 0.0 f32.store $mem0
-	local.get $wb i32.const 4 i32.add f32.const 0.0 f32.store $mem0
-	local.get $wb i32.const 8 i32.add f32.const 0.0 f32.store $mem0
-	local.get $wb i32.const 12 i32.add f32.const 0.7 f32.store $mem0
+	local.get $wb i32.const 0 i32.add i32.const 0 i32.store8 $mem0
+	local.get $wb i32.const 1 i32.add i32.const 0 i32.store8 $mem0
+	local.get $wb i32.const 2 i32.add i32.const 0 i32.store8 $mem0
+	local.get $wb i32.const 3 i32.add i32.const 255 i32.store8 $mem0
+	;;ws wb weight
+		local.get $ws
+		local.get $wb
+	call $edit_wswb
 	
 	
 	;;edit impact frame, di byte0
 	local.get $misc0 ;;byteofs
-		local.get $spark0start
+		global.get $spark0start
 		global.get $env_t
 	f32.le
 		global.get $env_t
-		f32.const 7335
+		global.get $spark0end
 	f32.le
 	i32.and
 	if (result i32)
 			global.get $env_t
-			local.get $spark0start
+			global.get $spark0start
 		f32.sub
 	i32.trunc_f32_s
 	else i32.const 0 end
 	i32.store8 $mem0
 	
+	
+)
+
+(func $edit_wswb
+	(param $ws i32) ;;warna sinar
+	(param $wb i32) ;;warna bayangan
+	
+	
+		global.get $spark0start
+		global.get $env_t
+	f32.le
+		global.get $env_t
+		global.get $spark0end
+	f32.le
+	i32.and
+	if
+	
+	;;edit ws
+	local.get $ws i32.const 3 i32.add i32.const 255 i32.store8 $mem0
+	;;edit wb
+	local.get $wb i32.const 3 i32.add i32.const 255 i32.store8 $mem0
+	
+	else
+	
+	;;edit ws
+	local.get $ws i32.const 3 i32.add i32.const 22 i32.store8 $mem0
+	;;edit wb
+	local.get $wb i32.const 3 i32.add i32.const 88 i32.store8 $mem0
+	
+	end
 	
 )
 
@@ -275,6 +316,12 @@
 	global.get $env_t ;;time
 	call $setanimat3i
 	
+;; 7 ============================== world
+	i32.const 1 ;;show
+	global.get $:world ;;slot
+	global.get $env_t ;;time
+	call $setanimat3i
+	
 (;========
 --------;)
 		
@@ -353,6 +400,13 @@
 ;; ============================== world|0
 	call $t_camroot ;;show
 	i32.const 1 ;;strip = maju
+	global.get $:world ;;mesh
+	i32.const 0 ;;index
+	call $setanimat4i
+	
+;; ============================== world|0
+	i32.const 1 ;;show
+	i32.const 7 ;;strip = world
 	global.get $:world ;;mesh
 	i32.const 0 ;;index
 	call $setanimat4i
